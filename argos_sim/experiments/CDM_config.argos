@@ -1,0 +1,140 @@
+<?xml version="1.0" ?>
+
+<!-- *************************************************** -->
+<!-- * A fully commented XML is diffusion_1.xml. Refer * -->
+<!-- * to it to have full information about what       * -->
+<!-- * these options mean.                             * -->
+<!-- *************************************************** -->
+
+<argos-configuration>
+
+  <!-- ************************* -->
+  <!-- * General configuration * -->
+  <!-- ************************* -->
+  <framework>
+    <system threads="0" />
+    <experiment length="2000"
+                ticks_per_second="10"
+                random_seed="0" />
+  </framework>
+
+  <!-- *************** -->
+  <!-- * Controllers * -->
+  <!-- *************** -->
+  <controllers>
+
+    <footbot_cdm_controller id="ffc"
+                                 library="build/controllers/footbot_cdm/libfootbot_cdm">
+      <actuators>
+        <differential_steering implementation="default" />
+        <leds implementation="default" medium="leds" />
+        <range_and_bearing implementation="default" />
+      </actuators>
+      <sensors>
+        <footbot_proximity implementation="default" show_rays="false" />
+        <footbot_light implementation="rot_z_only" show_rays="false" />
+        <footbot_motor_ground implementation="rot_z_only" />
+        <range_and_bearing implementation="medium" medium="rab" />
+      </sensors>
+      <params>
+        <diffusion go_straight_angle_range="-5:5"
+                   delta="0.1" />
+        <wheel_turning hard_turn_angle_threshold="90"
+                       soft_turn_angle_threshold="70"
+                       no_turn_angle_threshold="10"
+                       max_speed="10" />
+        <state num_brain="10"
+               mean_exploration_time="100"
+               mean_dissemination_time="100"
+               sensor_noise="0"
+               communication_noise="0">
+          <food_rule active="true" food_rule_explore_to_rest_delta_prob="0.01" />
+        </state>
+      </params>
+    </footbot_cdm_controller>
+
+  </controllers>
+
+  <!-- ****************** -->
+  <!-- * Loop functions * -->
+  <!-- ****************** -->
+  <loop_functions library="build/loop_functions/cdm_loop_functions/libcdm_loop_functions"
+                  label="cdm_loop_functions">
+    <CDM items="40"
+              radius="0.1001"
+              arenasize="2"
+              runtime="20000"
+              output="log/op.csv" 
+              output2="log/num.csv"
+              output3="log/finalOp.csv"/>
+  </loop_functions>
+
+  <!-- *********************** -->
+  <!-- * Arena configuration * -->
+  <!-- *********************** -->
+  <arena size="3, 3, 2" center="0,0,1">
+
+    <floor id="floor"
+           source="loop_functions"
+           pixels_per_meter="100" />
+
+    <box id="wall_north" size="2.4,0.2,0.2" movable="false">
+      <body position="0,1.1,0" orientation="0,0,0" />
+    </box>
+    <box id="wall_south" size="2.4,0.2,0.2" movable="false">
+      <body position="0,-1.1,0" orientation="0,0,0" />
+    </box>
+    <box id="wall_east" size="0.2,2.4,0.2" movable="false">
+      <body position="1.1,0,0" orientation="0,0,0" />
+    </box>
+    <box id="wall_west" size="0.2,2.4,0.2" movable="false">
+      <body position="-1.1,0,0" orientation="0,0,0" />
+    </box>
+
+
+    <distribute>
+      <position method="uniform" min="-0.9,-0.9,0" max="0.9,0.9,0" />
+      <orientation method="uniform" min="0,0,0" max="360,0,0" />
+      <entity quantity="4" max_trials="100">
+        <foot-bot id="fb" rab_data_size="30">
+          <controller config="ffc" />
+        </foot-bot>
+      </entity>
+    </distribute>
+
+  </arena>
+
+  <!-- ******************* -->
+  <!-- * Physics engines * -->
+  <!-- ******************* -->
+  <physics_engines>
+    <dynamics2d id="dyn2d" />
+  </physics_engines>
+
+  <!-- ********* -->
+  <!-- * Media * -->
+  <!-- ********* -->
+  <media>
+    <range_and_bearing id="rab" />
+    <led id="leds" />
+  </media>
+
+  <!-- ****************** -->
+  <!-- * Visualization * -->
+  <!-- ****************** -->
+  <visualization>
+    <qt-opengl>
+      <camera>
+        <placements>
+          <placement index="0" position="0,0,4.34" look_at="0,0,0" up="1,0,0" lens_focal_length="30" />
+        </placements>
+      </camera>
+      
+    </qt-opengl>
+  </visualization>
+
+  <!-- <placement index="0" position="-5.2,0,5" look_at="0,0,0" up="1,0,0" lens_focal_length="17" /> -->
+
+  <!-- <visualization /> -->
+
+</argos-configuration>
